@@ -20,6 +20,13 @@
             'route' => 'admin.user-access.index',
             'permission' => 'users.manage',
         ],
+        [
+            'label' => 'Laporan',
+            'icon' => 'bi-graph-up-arrow',
+            'route' => 'reports.index',
+            'active' => 'reports.*',
+            'permission' => 'reports.view',
+        ],
     ];
 
     $tenantMenus = [
@@ -104,6 +111,13 @@
             'permission' => 'classes.manage',
         ],
         [
+            'label' => 'Peserta Kelas',
+            'icon' => 'bi-person-lines-fill',
+            'route' => 'academic.participants.index',
+            'active' => 'academic.participants.*',
+            'permission' => 'classes.manage',
+        ],
+        [
             'label' => 'Jadwal',
             'icon' => 'bi-calendar-week',
             'route' => 'scheduling.schedules.index',
@@ -132,6 +146,64 @@
             'active' => 'attendance.self.*',
             'permission' => 'attendance.self',
         ],
+        [
+            'label' => 'Tagihan',
+            'icon' => 'bi-receipt',
+            'route' => 'billing.invoices.index',
+            'active' => 'billing.invoices.*',
+            'permission' => 'billing.manage',
+        ],
+        [
+            'label' => 'Validasi Bayar',
+            'icon' => 'bi-patch-check',
+            'route' => 'billing.confirmations.index',
+            'active' => 'billing.confirmations.index',
+            'permission' => 'billing.manage',
+        ],
+        [
+            'label' => 'Tagihan Saya',
+            'icon' => 'bi-wallet2',
+            'route' => 'billing.portal.index',
+            'active' => 'billing.portal.*',
+            'permission' => 'billing.view',
+            'can' => ! ($user?->hasPermission('billing.manage') ?? false),
+        ],
+        [
+            'label' => 'Materi',
+            'icon' => 'bi-file-earmark-text',
+            'route' => 'learning.materials.index',
+            'active' => 'learning.materials.*',
+            'permission' => 'learning.manage',
+        ],
+        [
+            'label' => 'Tugas',
+            'icon' => 'bi-clipboard2-check',
+            'route' => 'learning.assignments.index',
+            'active' => 'learning.assignments.*',
+            'permission' => 'learning.manage',
+        ],
+        [
+            'label' => 'Ujian',
+            'icon' => 'bi-patch-question',
+            'route' => 'learning.exams.index',
+            'active' => 'learning.exams.*',
+            'permission' => 'learning.manage',
+        ],
+        [
+            'label' => 'Pembelajaran Saya',
+            'icon' => 'bi-journal-richtext',
+            'route' => 'learning.portal.index',
+            'active' => 'learning.portal.*',
+            'permission' => 'learning.view',
+            'can' => ! ($user?->hasPermission('learning.manage') ?? false),
+        ],
+        [
+            'label' => 'Laporan',
+            'icon' => 'bi-graph-up-arrow',
+            'route' => 'reports.index',
+            'active' => 'reports.*',
+            'permission' => 'reports.view',
+        ],
     ];
 
     $menus = $isSuperAdmin ? $globalMenus : $tenantMenus;
@@ -145,7 +217,7 @@
     </div>
 </div>
 
-<div class="sidebar-section-label sidebar-label">{{ $isSuperAdmin ? 'Super Admin' : 'Modul 7' }}</div>
+<div class="sidebar-section-label sidebar-label">{{ $isSuperAdmin ? 'Super Admin' : 'Modul 10' }}</div>
 
 <nav class="nav flex-column gap-1">
     @foreach ($menus as $menu)
@@ -171,7 +243,7 @@
         </div>
         <div class="d-flex align-items-center justify-content-between gap-2">
             <span class="fw-semibold text-white">{{ $isSuperAdmin ? 'Super Admin' : 'Ready' }}</span>
-            <span class="sidebar-version">{{ $isSuperAdmin ? 'SA' : 'M7' }}</span>
+            <span class="sidebar-version">{{ $isSuperAdmin ? 'SA' : 'M10' }}</span>
         </div>
     </div>
 </div>

@@ -50,6 +50,11 @@ class Student extends Model
         return $this->hasMany(AttendanceRecord::class);
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
     public function studyClasses(): BelongsToMany
     {
         return $this->belongsToMany(StudyClass::class, 'study_class_student')

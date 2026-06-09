@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Dokumentasi Flow Modul dan Relasi Database - Bimbel Multitenant</title>
+    <style>
+        @page { margin: 18mm 14mm; }
+        body {
+            color: #182033;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.48;
+        }
+        h1, h2, h3 { color: #12376f; line-height: 1.2; margin: 0 0 8px; }
+        h1 { font-size: 28px; }
+        h2 { border-bottom: 2px solid #d7e3f8; font-size: 20px; margin-top: 24px; padding-bottom: 6px; page-break-after: avoid; }
+        h3 { color: #1f5aa6; font-size: 15px; margin-top: 16px; page-break-after: avoid; }
+        p { margin: 0 0 8px; }
+        ul, ol { margin: 6px 0 10px 20px; padding: 0; }
+        li { margin: 3px 0; }
+        table { border-collapse: collapse; margin: 8px 0 14px; width: 100%; }
+        th, td { border: 1px solid #c9d5e8; padding: 6px 7px; text-align: left; vertical-align: top; }
+        th { background: #eaf1fb; color: #12376f; font-weight: 700; }
+        code { background: #eef3fa; border-radius: 4px; color: #0f315f; padding: 1px 4px; }
+        .cover {
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 86vh;
+            text-align: center;
+        }
+        .cover small { color: #667085; font-size: 12px; }
+        .badge {
+            background: #e8f1ff;
+            border: 1px solid #b9d2fb;
+            border-radius: 999px;
+            color: #1f5aa6;
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .02em;
+            margin-bottom: 12px;
+            padding: 5px 10px;
+            text-transform: uppercase;
+        }
+        .note {
+            background: #fff8e5;
+            border: 1px solid #f2d47b;
+            border-radius: 6px;
+            margin: 10px 0;
+            padding: 10px;
+        }
+        .page-break { page-break-before: always; }
+        .muted { color: #667085; }
+        .schema td:first-child { font-family: Menlo, Consolas, monospace; white-space: nowrap; }
+        .flow td:first-child { width: 22%; }
+    </style>
+</head>
+<body>
+    <section class="cover">
+        <span class="badge">Bimbel Multitenant</span>
+        <h1>Dokumentasi Flow Modul dan Relasi Database</h1>
+        <p>Sistem manajemen bimbingan belajar multitenant berbasis Laravel.</p>
+        <small>Dibuat otomatis dari struktur kode dan migration proyek. Tanggal dokumen: 9 Juni 2026.</small>
+    </section>
+
+    <section class="page-break">
+        <h2>1. Ringkasan Sistem</h2>
+        <p>Sistem ini mengelola banyak lembaga bimbel dalam satu aplikasi. Setiap lembaga disebut <code>tenant</code>. Data operasional seperti cabang, user, siswa, orang tua, tutor, kelas, jadwal, presensi, tagihan, materi, tugas, ujian, dan laporan dipisahkan menggunakan kolom <code>tenant_id</code>.</p>
+        <p>Akses fitur dikontrol oleh role dan permission. Super admin berada pada level platform, sedangkan admin bimbel, tutor, siswa, dan orang tua berada pada level tenant.</p>
+
+        <h3>Role Utama</h3>
+        <table>
+            <thead><tr><th>Role</th><th>Fungsi Utama</th><th>Level Data</th></tr></thead>
+            <tbody>
+                <tr><td>Super Admin</td><td>Mengelola tenant, user, role, permission, dan melihat laporan global sesuai permission.</td><td>Platform/global.</td></tr>
+                <tr><td>Admin Bimbel</td><td>Mengelola master data, kelas, jadwal, presensi, tagihan, pembelajaran, dan laporan tenant.</td><td>Tenant aktif.</td></tr>
+                <tr><td>Tutor</td><td>Melihat jadwal, mengelola presensi, materi, tugas, ujian, serta laporan pembelajaran.</td><td>Tenant aktif.</td></tr>
+                <tr><td>Siswa</td><td>Presensi mandiri saat sesi berlangsung, melihat tagihan, materi, tugas, dan ujian.</td><td>Data siswa yang tertaut ke user.</td></tr>
+                <tr><td>Orang Tua</td><td>Melihat tagihan, upload bukti bayar, dan memantau pembelajaran anak.</td><td>Data anak yang tertaut lewat relasi orang tua-siswa.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Prinsip Multitenant</h3>
+        <ul>
+            <li>Mayoritas tabel bisnis memiliki <code>tenant_id</code>.</li>
+            <li>Trait <code>BelongsToTenant</code> mengisi <code>tenant_id</code> saat create dan menyediakan scope <code>forCurrentTenant()</code>.</li>
+            <li>User super admin memiliki <code>tenant_id = null</code>.</li>
+            <li>User tenant memiliki <code>tenant_id</code> dan role sesuai tenant.</li>
+        </ul>
+    </section>
+
+    <section class="page-break">
+        <h2>2. Flow Semua Modul</h2>
+
+        <h3>Modul 1 - Setup Project dan Authentication</h3>
+        <table class="flow">
+            <tbody>
+                <tr><td>Aktor</td><td>Guest, user terdaftar.</td></tr>
+                <tr><td>Flow</td><td>Guest membuka login/register. Setelah login berhasil, sistem membuat session Laravel dan mengarahkan ke dashboard. Middleware auth menjaga halaman internal.</td></tr>
+                <tr><td>Output</td><td>User masuk dashboard sesuai role dan tenant.</td></tr>
+                <tr><td>Tabel</td><td><code>users</code>, <code>sessions</code>, <code>password_reset_tokens</code>.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Modul 2 - Multi-Tenant Structure</h3>
+        <table class="flow">
+            <tbody>
+                <tr><td>Aktor</td><td>Super Admin, Admin Bimbel.</td></tr>
+                <tr><td>Flow</td><td>Super admin membuat tenant. User tenant membawa konteks <code>tenant_id</code>. Setiap query bisnis difilter dengan tenant aktif.</td></tr>
+                <tr><td>Output</td><td>Data setiap bimbel terpisah walau berada di database yang sama.</td></tr>
+                <tr><td>Tabel</td><td><code>tenants</code>, <code>users.tenant_id</code>, dan semua tabel bisnis dengan <code>tenant_id</code>.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Modul 3 - Role dan Permission</h3>
+        <table class="flow">
+            <tbody>
+                <tr><td>Aktor</td><td>Super Admin, Admin Bimbel.</td></tr>
+                <tr><td>Flow</td><td>Seeder membuat permission. Role menyimpan kumpulan permission. User diberi role. Middleware <code>permission:...</code> membatasi URL dan sidebar juga menyembunyikan menu yang tidak punya permission.</td></tr>
+                <tr><td>Output</td><td>Setiap user hanya melihat dan mengakses fitur sesuai role.</td></tr>
+                <tr><td>Tabel</td><td><code>roles</code>, <code>permissions</code>, <code>permission_role</code>, <code>role_user</code>.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Modul 4 - Master Data Tenant, User, Siswa, Orang Tua, Tutor</h3>
+        <table class="flow">
+            <tbody>
+                <tr><td>Aktor</td><td>Admin Bimbel, Super Admin sesuai permission.</td></tr>
+                <tr><td>Flow</td><td>Admin mengatur profil tenant, cabang, user, siswa, orang tua, dan tutor. Saat membuat siswa/orang tua/tutor, sistem dapat langsung membuat akun user agar bisa login. Satu user dibatasi untuk satu profil pada jenis yang sama.</td></tr>
+                <tr><td>Output</td><td>Data orang dan akun login siap dipakai modul jadwal, kelas, presensi, tagihan, dan pembelajaran.</td></tr>
+                <tr><td>Tabel</td><td><code>tenants</code>, <code>users</code>, <code>branches</code>, <code>students</code>, <code>parent_profiles</code>, <code>tutors</code>, <code>student_parent_profile</code>.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Modul 5 - Program, Mapel, Ruangan, Kelas</h3>
+        <table class="flow">
+            <tbody>
+                <tr><td>Aktor</td><td>Admin Bimbel.</td></tr>
+                <tr><td>Flow</td><td>Admin membuat program, mapel, ruangan, dan kelas. Kelas terhubung ke program, cabang, ruangan, dan memiliki peserta melalui menu peserta kelas.</td></tr>
+                <tr><td>Output</td><td>Struktur akademik tenant siap dipakai untuk jadwal, sesi, materi, tugas, ujian, dan tagihan.</td></tr>
+                <tr><td>Tabel</td><td><code>programs</code>, <code>subjects</code>, <code>rooms</code>, <code>study_classes</code>, <code>study_class_student</code>.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Modul 6 - Jadwal dan Sesi</h3>
+        <table class="flow">
+            <tbody>
+                <tr><td>Aktor</td><td>Admin Bimbel, Tutor.</td></tr>
+                <tr><td>Flow</td><td>Admin membuat pola jadwal mingguan pada <code>class_schedules</code>. Dari jadwal itu dibuat sesi aktual pada <code>learning_sessions</code>. Status sesi: Terjadwal, Berlangsung, Selesai, Dibatalkan. Admin/tutor dapat mengubah status sesi.</td></tr>
+                <tr><td>Output</td><td>Sesi aktual menjadi dasar presensi dan laporan jadwal.</td></tr>
+                <tr><td>Tabel</td><td><code>class_schedules</code>, <code>learning_sessions</code>.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Modul 7 - Presensi Geolocation</h3>
+        <table class="flow">
+            <tbody>
+                <tr><td>Aktor</td><td>Siswa, Admin Bimbel, Tutor.</td></tr>
+                <tr><td>Flow</td><td>Siswa membuka Presensi Saya. Sistem hanya menampilkan sesi hari ini dari kelas yang diikuti. Tombol presensi hanya tersedia jika sesi berstatus Berlangsung. Browser mengambil lokasi siswa, sistem menghitung jarak ke cabang, lalu menyimpan presensi jika masih dalam radius.</td></tr>
+                <tr><td>Output</td><td>Rekam presensi per siswa per sesi, unik satu kali untuk kombinasi tenant-sesi-siswa.</td></tr>
+                <tr><td>Tabel</td><td><code>attendance_records</code>, relasi ke <code>learning_sessions</code>, <code>students</code>, <code>users</code>.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Modul 8 - Tagihan dan Pembayaran</h3>
+        <table class="flow">
+            <tbody>
+                <tr><td>Aktor</td><td>Admin Bimbel, Orang Tua, Siswa.</td></tr>
+                <tr><td>Flow</td><td>Admin membuat invoice untuk siswa. Orang tua/siswa melihat tagihan di portal dan mengunggah bukti pembayaran. Admin memvalidasi bukti. Jika disetujui, sistem membuat payment dan menghitung ulang status invoice. Jika ditolak, status invoice dihitung dari payment valid yang sudah ada dan bukti ditolak tetap menjadi riwayat.</td></tr>
+                <tr><td>Output</td><td>Status invoice: belum bayar, sebagian, lunas, atau dibatalkan; riwayat payment dan bukti bayar tersimpan.</td></tr>
+                <tr><td>Tabel</td><td><code>invoices</code>, <code>payments</code>, <code>payment_confirmations</code>.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Modul 9 - Materi, Tugas, Ujian</h3>
+        <table class="flow">
+            <tbody>
+                <tr><td>Aktor</td><td>Admin Bimbel, Tutor, Siswa, Orang Tua.</td></tr>
+                <tr><td>Flow</td><td>Admin/tutor membuat materi, tugas, dan ujian per kelas. Siswa melihat pembelajaran sesuai kelas yang diikuti, mengumpulkan tugas, dan melihat nilai/feedback. Orang tua melihat pembelajaran anak berdasarkan relasi orang tua-siswa.</td></tr>
+                <tr><td>Output</td><td>Materi terpublikasi, submission tugas, nilai tugas, ujian, dan hasil ujian.</td></tr>
+                <tr><td>Tabel</td><td><code>learning_materials</code>, <code>assignments</code>, <code>assignment_submissions</code>, <code>exams</code>, <code>exam_results</code>.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Modul 10 - Dashboard dan Laporan</h3>
+        <table class="flow">
+            <tbody>
+                <tr><td>Aktor</td><td>Admin Bimbel, Tutor, Super Admin sesuai permission.</td></tr>
+                <tr><td>Flow</td><td>Dashboard membaca ringkasan siswa, tutor, kelas, invoice, presensi, pembelajaran, dan jadwal. Halaman laporan menyediakan filter tanggal dan kelas untuk melihat rekap akademik, presensi, keuangan, pembayaran, dan nilai ujian.</td></tr>
+                <tr><td>Output</td><td>Ringkasan operasional dan laporan tenant yang siap dipakai untuk monitoring.</td></tr>
+                <tr><td>Tabel</td><td>Mengambil agregasi dari tabel akademik, presensi, billing, dan learning.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="page-break">
+        <h2>3. Alur Data Utama Antar Modul</h2>
+        <ol>
+            <li>Super admin membuat <code>tenant</code>.</li>
+            <li>Tenant memiliki <code>users</code>, <code>branches</code>, <code>students</code>, <code>parent_profiles</code>, dan <code>tutors</code>.</li>
+            <li>Admin membuat <code>programs</code>, <code>subjects</code>, <code>rooms</code>, dan <code>study_classes</code>.</li>
+            <li>Siswa dimasukkan ke banyak kelas melalui <code>study_class_student</code>.</li>
+            <li>Kelas dibuatkan jadwal mingguan pada <code>class_schedules</code>, lalu dibuat sesi aktual pada <code>learning_sessions</code>.</li>
+            <li>Presensi tersimpan di <code>attendance_records</code> berdasarkan sesi aktual dan siswa.</li>
+            <li>Tagihan tersimpan di <code>invoices</code>; pembayaran valid tersimpan di <code>payments</code>; bukti upload tersimpan di <code>payment_confirmations</code>.</li>
+            <li>Materi, tugas, dan ujian dibuat per kelas. Siswa melihatnya karena ia terdaftar pada kelas tersebut.</li>
+            <li>Laporan membaca data dari seluruh modul menggunakan filter tenant, tanggal, dan kelas.</li>
+        </ol>
+
+        <h3>Ringkasan Relasi Tingkat Tinggi</h3>
+        <pre>
+tenants
+  |-- users
+  |-- branches
+  |-- students --< student_parent_profile >-- parent_profiles
+  |-- tutors
+  |-- programs --< subjects
+  |-- branches --< rooms
+  |-- study_classes --< study_class_student >-- students
+  |-- study_classes --< class_schedules --< learning_sessions --< attendance_records
+  |-- students --< invoices --< payments
+  |-- invoices --< payment_confirmations
+  |-- study_classes --< learning_materials
+  |-- study_classes --< assignments --< assignment_submissions
+  |-- study_classes --< exams --< exam_results
+        </pre>
+    </section>
+
+    <section class="page-break">
+        <h2>4. Relasi Database Lengkap</h2>
+        <table>
+            <thead><tr><th>Tabel</th><th>Primary/Unique</th><th>Foreign Key</th><th>Catatan</th></tr></thead>
+            <tbody>
+                <tr><td><code>tenants</code></td><td><code>id</code>, unique <code>slug</code></td><td>-</td><td>Entitas bimbel/lembaga. Menyimpan radius default, koordinat, logo, dan status aktif.</td></tr>
+                <tr><td><code>users</code></td><td><code>id</code>, unique <code>email</code></td><td><code>tenant_id -> tenants.id</code> nullable</td><td>Akun login. Super admin boleh <code>tenant_id = null</code>.</td></tr>
+                <tr><td><code>roles</code></td><td><code>id</code>, unique <code>tenant_id + slug</code></td><td><code>tenant_id -> tenants.id</code> nullable</td><td>Role global atau role tenant.</td></tr>
+                <tr><td><code>permissions</code></td><td><code>id</code>, unique <code>slug</code></td><td>-</td><td>Daftar izin akses fitur.</td></tr>
+                <tr><td><code>permission_role</code></td><td>unique <code>permission_id + role_id</code></td><td><code>permission_id -> permissions.id</code>, <code>role_id -> roles.id</code></td><td>Pivot many-to-many role dan permission.</td></tr>
+                <tr><td><code>role_user</code></td><td>unique <code>role_id + user_id</code></td><td><code>role_id -> roles.id</code>, <code>user_id -> users.id</code></td><td>Pivot many-to-many user dan role.</td></tr>
+                <tr><td><code>branches</code></td><td><code>id</code>, unique <code>tenant_id + code</code></td><td><code>tenant_id -> tenants.id</code></td><td>Cabang tenant; menyimpan koordinat dan radius presensi.</td></tr>
+                <tr><td><code>students</code></td><td><code>id</code>, unique <code>tenant_id + code</code></td><td><code>tenant_id -> tenants.id</code>, <code>user_id -> users.id</code> nullable</td><td>Profil siswa; bisa tertaut ke user agar bisa login.</td></tr>
+                <tr><td><code>parent_profiles</code></td><td><code>id</code></td><td><code>tenant_id -> tenants.id</code>, <code>user_id -> users.id</code> nullable</td><td>Profil orang tua/wali; bisa tertaut ke user.</td></tr>
+                <tr><td><code>tutors</code></td><td><code>id</code>, unique <code>tenant_id + code</code></td><td><code>tenant_id -> tenants.id</code>, <code>user_id -> users.id</code> nullable</td><td>Profil tutor; bisa tertaut ke user.</td></tr>
+                <tr><td><code>student_parent_profile</code></td><td>primary <code>student_id + parent_profile_id</code></td><td><code>student_id -> students.id</code>, <code>parent_profile_id -> parent_profiles.id</code></td><td>Relasi many-to-many siswa dan orang tua, termasuk <code>relationship</code>.</td></tr>
+                <tr><td><code>programs</code></td><td><code>id</code>, unique <code>tenant_id + code</code></td><td><code>tenant_id -> tenants.id</code></td><td>Paket/program belajar dan biaya dasar.</td></tr>
+                <tr><td><code>subjects</code></td><td><code>id</code>, unique <code>tenant_id + code</code></td><td><code>tenant_id -> tenants.id</code>, <code>program_id -> programs.id</code> nullable</td><td>Mata pelajaran; dapat melekat pada program.</td></tr>
+                <tr><td><code>rooms</code></td><td><code>id</code>, unique <code>tenant_id + code</code></td><td><code>tenant_id -> tenants.id</code>, <code>branch_id -> branches.id</code></td><td>Ruangan belajar pada cabang.</td></tr>
+                <tr><td><code>study_classes</code></td><td><code>id</code>, unique <code>tenant_id + code</code></td><td><code>tenant_id -> tenants.id</code>, <code>branch_id -> branches.id</code> nullable, <code>program_id -> programs.id</code>, <code>room_id -> rooms.id</code> nullable</td><td>Kelas/rombongan belajar.</td></tr>
+                <tr><td><code>study_class_student</code></td><td>primary <code>study_class_id + student_id</code></td><td><code>study_class_id -> study_classes.id</code>, <code>student_id -> students.id</code></td><td>Relasi many-to-many kelas dan siswa. Satu siswa bisa ikut banyak kelas.</td></tr>
+                <tr><td><code>class_schedules</code></td><td><code>id</code></td><td><code>tenant_id -> tenants.id</code>, <code>study_class_id -> study_classes.id</code>, <code>subject_id -> subjects.id</code> nullable, <code>tutor_id -> tutors.id</code> nullable, <code>room_id -> rooms.id</code> nullable, <code>branch_id -> branches.id</code> nullable</td><td>Pola jadwal mingguan.</td></tr>
+                <tr><td><code>learning_sessions</code></td><td><code>id</code></td><td><code>tenant_id -> tenants.id</code>, <code>class_schedule_id -> class_schedules.id</code> nullable, <code>study_class_id -> study_classes.id</code>, <code>subject_id -> subjects.id</code> nullable, <code>tutor_id -> tutors.id</code> nullable, <code>room_id -> rooms.id</code> nullable, <code>branch_id -> branches.id</code> nullable</td><td>Sesi aktual per tanggal. Status: scheduled, ongoing, completed, cancelled.</td></tr>
+                <tr><td><code>attendance_records</code></td><td><code>id</code>, unique <code>tenant_id + learning_session_id + student_id</code></td><td><code>tenant_id -> tenants.id</code>, <code>learning_session_id -> learning_sessions.id</code>, <code>student_id -> students.id</code>, <code>recorded_by -> users.id</code> nullable</td><td>Presensi siswa per sesi, termasuk koordinat dan jarak.</td></tr>
+                <tr><td><code>invoices</code></td><td><code>id</code>, unique <code>tenant_id + number</code></td><td><code>tenant_id -> tenants.id</code>, <code>student_id -> students.id</code>, <code>program_id -> programs.id</code> nullable</td><td>Tagihan siswa. Status: unpaid, partial, paid, cancelled.</td></tr>
+                <tr><td><code>payments</code></td><td><code>id</code>, unique <code>tenant_id + number</code></td><td><code>tenant_id -> tenants.id</code>, <code>invoice_id -> invoices.id</code>, <code>recorded_by -> users.id</code> nullable</td><td>Pembayaran valid yang mempengaruhi status invoice.</td></tr>
+                <tr><td><code>payment_confirmations</code></td><td><code>id</code></td><td><code>tenant_id -> tenants.id</code>, <code>invoice_id -> invoices.id</code>, <code>submitted_by -> users.id</code> nullable, <code>reviewed_by -> users.id</code> nullable</td><td>Bukti pembayaran upload dari orang tua/siswa. Status: pending, approved, rejected.</td></tr>
+                <tr><td><code>learning_materials</code></td><td><code>id</code></td><td><code>tenant_id -> tenants.id</code>, <code>study_class_id -> study_classes.id</code>, <code>subject_id -> subjects.id</code> nullable, <code>tutor_id -> tutors.id</code> nullable, <code>created_by -> users.id</code> nullable</td><td>Materi per kelas, bisa file atau link eksternal.</td></tr>
+                <tr><td><code>assignments</code></td><td><code>id</code></td><td><code>tenant_id -> tenants.id</code>, <code>study_class_id -> study_classes.id</code>, <code>subject_id -> subjects.id</code> nullable, <code>tutor_id -> tutors.id</code> nullable, <code>created_by -> users.id</code> nullable</td><td>Tugas per kelas.</td></tr>
+                <tr><td><code>assignment_submissions</code></td><td><code>id</code>, unique <code>tenant_id + assignment_id + student_id</code></td><td><code>tenant_id -> tenants.id</code>, <code>assignment_id -> assignments.id</code>, <code>student_id -> students.id</code>, <code>graded_by -> users.id</code> nullable</td><td>Pengumpulan tugas, nilai, dan feedback.</td></tr>
+                <tr><td><code>exams</code></td><td><code>id</code></td><td><code>tenant_id -> tenants.id</code>, <code>study_class_id -> study_classes.id</code>, <code>subject_id -> subjects.id</code> nullable, <code>tutor_id -> tutors.id</code> nullable, <code>created_by -> users.id</code> nullable</td><td>Ujian per kelas.</td></tr>
+                <tr><td><code>exam_results</code></td><td><code>id</code>, unique <code>tenant_id + exam_id + student_id</code></td><td><code>tenant_id -> tenants.id</code>, <code>exam_id -> exams.id</code>, <code>student_id -> students.id</code>, <code>graded_by -> users.id</code> nullable</td><td>Nilai dan feedback ujian.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="page-break">
+        <h2>5. Detail Field Penting Per Tabel</h2>
+        <table class="schema">
+            <thead><tr><th>Tabel</th><th>Field Utama</th></tr></thead>
+            <tbody>
+                <tr><td>tenants</td><td>name, slug, logo_path, address, phone, email, is_active, attendance_radius_meters, latitude, longitude.</td></tr>
+                <tr><td>users</td><td>tenant_id, name, email, password, email_verified_at, remember_token, is_active, photo_path, phone, address.</td></tr>
+                <tr><td>roles</td><td>tenant_id, name, slug, description, is_system.</td></tr>
+                <tr><td>permissions</td><td>name, slug, group_name, description.</td></tr>
+                <tr><td>branches</td><td>tenant_id, code, name, address, phone, email, latitude, longitude, attendance_radius_meters, is_active.</td></tr>
+                <tr><td>students</td><td>tenant_id, user_id, code, name, gender, birth_date, phone, address, school_origin, grade_level, is_active.</td></tr>
+                <tr><td>parent_profiles</td><td>tenant_id, user_id, name, phone, email, address, is_active.</td></tr>
+                <tr><td>tutors</td><td>tenant_id, user_id, code, name, phone, address, education, specialization, is_active.</td></tr>
+                <tr><td>programs</td><td>tenant_id, code, name, description, duration_months, fee, is_active.</td></tr>
+                <tr><td>subjects</td><td>tenant_id, program_id, code, name, description, is_active.</td></tr>
+                <tr><td>rooms</td><td>tenant_id, branch_id, code, name, capacity, floor, description, is_active.</td></tr>
+                <tr><td>study_classes</td><td>tenant_id, branch_id, program_id, room_id, code, name, start_date, end_date, capacity, is_active.</td></tr>
+                <tr><td>class_schedules</td><td>tenant_id, study_class_id, subject_id, tutor_id, room_id, branch_id, day_of_week, start_time, end_time, effective_start_date, effective_end_date, notes, is_active.</td></tr>
+                <tr><td>learning_sessions</td><td>tenant_id, class_schedule_id, study_class_id, subject_id, tutor_id, room_id, branch_id, session_date, start_time, end_time, status, topic, notes.</td></tr>
+                <tr><td>attendance_records</td><td>tenant_id, learning_session_id, student_id, recorded_by, status, checked_in_at, latitude, longitude, distance_meters, within_radius, notes.</td></tr>
+                <tr><td>invoices</td><td>tenant_id, student_id, program_id, number, title, description, amount, issued_date, due_date, status.</td></tr>
+                <tr><td>payments</td><td>tenant_id, invoice_id, recorded_by, number, payment_date, amount, method, reference, notes.</td></tr>
+                <tr><td>payment_confirmations</td><td>tenant_id, invoice_id, submitted_by, reviewed_by, payment_date, amount, method, reference, proof_path, status, reviewed_at, rejection_reason, notes.</td></tr>
+                <tr><td>learning_materials</td><td>tenant_id, study_class_id, subject_id, tutor_id, created_by, title, description, file_path, external_url, published_date, is_published.</td></tr>
+                <tr><td>assignments</td><td>tenant_id, study_class_id, subject_id, tutor_id, created_by, title, description, attachment_path, due_at, max_score, is_published.</td></tr>
+                <tr><td>assignment_submissions</td><td>tenant_id, assignment_id, student_id, graded_by, submitted_at, file_path, answer_text, score, feedback.</td></tr>
+                <tr><td>exams</td><td>tenant_id, study_class_id, subject_id, tutor_id, created_by, title, description, exam_at, duration_minutes, max_score, is_published.</td></tr>
+                <tr><td>exam_results</td><td>tenant_id, exam_id, student_id, graded_by, score, feedback.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="page-break">
+        <h2>6. Permission dan Menu</h2>
+        <table>
+            <thead><tr><th>Permission</th><th>Menu/Fitur</th><th>Role Default</th></tr></thead>
+            <tbody>
+                <tr><td>dashboard.view</td><td>Dashboard</td><td>Super Admin, Admin, Tutor, Siswa, Orang Tua</td></tr>
+                <tr><td>tenants.manage</td><td>Kelola Tenant, profil tenant</td><td>Super Admin, Admin</td></tr>
+                <tr><td>users.manage</td><td>User, Role & Permission</td><td>Super Admin, Admin</td></tr>
+                <tr><td>branches.manage</td><td>Cabang</td><td>Admin</td></tr>
+                <tr><td>students.manage</td><td>Siswa</td><td>Admin</td></tr>
+                <tr><td>parents.manage</td><td>Orang Tua</td><td>Admin</td></tr>
+                <tr><td>tutors.manage</td><td>Tutor</td><td>Admin</td></tr>
+                <tr><td>programs.manage</td><td>Program, Mapel</td><td>Admin</td></tr>
+                <tr><td>classes.manage</td><td>Ruangan, Kelas, Peserta Kelas</td><td>Admin</td></tr>
+                <tr><td>schedules.view</td><td>Sesi</td><td>Admin, Tutor, Siswa, Orang Tua</td></tr>
+                <tr><td>schedules.manage</td><td>Jadwal dan pengelolaan sesi</td><td>Admin</td></tr>
+                <tr><td>attendance.manage</td><td>Presensi manual</td><td>Admin, Tutor</td></tr>
+                <tr><td>attendance.self</td><td>Presensi Saya</td><td>Siswa</td></tr>
+                <tr><td>attendance.view</td><td>Lihat presensi</td><td>Admin, Orang Tua</td></tr>
+                <tr><td>billing.manage</td><td>Tagihan, pembayaran, validasi bayar</td><td>Admin</td></tr>
+                <tr><td>billing.view</td><td>Tagihan Saya</td><td>Admin, Siswa, Orang Tua</td></tr>
+                <tr><td>learning.manage</td><td>Materi, Tugas, Ujian</td><td>Admin, Tutor</td></tr>
+                <tr><td>learning.view</td><td>Pembelajaran Saya</td><td>Admin, Siswa, Orang Tua</td></tr>
+                <tr><td>reports.view</td><td>Laporan</td><td>Super Admin, Admin, Tutor</td></tr>
+            </tbody>
+        </table>
+
+        <div class="note">
+            Catatan: sidebar memakai permission yang sama dengan route. Jadi pembeda menu tetap berbasis permission, sedangkan URL tetap dilindungi middleware agar tidak bisa diakses langsung oleh role yang tidak berhak.
+        </div>
+    </section>
+
+    <section class="page-break">
+        <h2>7. Catatan Operasional</h2>
+        <ul>
+            <li>Presensi mandiri hanya bisa dilakukan saat sesi berstatus <code>ongoing</code> atau Berlangsung.</li>
+            <li>Sesi masih diubah statusnya oleh admin/tutor. Jika ingin otomatis, bisa ditambah Laravel scheduler untuk mengubah sesi lewat waktu menjadi Selesai.</li>
+            <li>Pembayaran manual admin langsung masuk ke <code>payments</code>. Pembayaran dari orang tua/siswa masuk ke <code>payment_confirmations</code> dulu dan menunggu validasi admin.</li>
+            <li>Bukti pembayaran yang ditolak tetap tersimpan sebagai riwayat, dan orang tua/siswa bisa upload ulang pada invoice yang sama.</li>
+            <li>Satu siswa bisa masuk banyak kelas melalui tabel <code>study_class_student</code>.</li>
+            <li>Orang tua bisa memantau anak karena relasi many-to-many pada <code>student_parent_profile</code>.</li>
+        </ul>
+    </section>
+</body>
+</html>

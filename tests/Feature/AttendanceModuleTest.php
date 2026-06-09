@@ -50,6 +50,7 @@ class AttendanceModuleTest extends TestCase
         $tenant = Tenant::factory()->create();
         $this->seed(RolePermissionSeeder::class);
         [$branch, $session] = $this->learningData($tenant->id);
+        $session->update(['status' => 'ongoing']);
 
         $user = User::factory()->create(['tenant_id' => $tenant->id]);
         $user->assignRole('siswa');
@@ -60,6 +61,9 @@ class AttendanceModuleTest extends TestCase
             'name' => 'Siswa Mandiri',
             'gender' => 'male',
             'is_active' => true,
+        ]);
+        $session->studyClass->students()->syncWithoutDetaching([
+            $student->id => ['joined_at' => now()->toDateString()],
         ]);
 
         $this->actingAs($user)
@@ -75,6 +79,42 @@ class AttendanceModuleTest extends TestCase
             'student_id' => $student->id,
             'status' => 'present',
             'within_radius' => true,
+        ]);
+    }
+
+    public function test_student_cannot_self_attend_when_session_is_not_ongoing(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $this->seed(RolePermissionSeeder::class);
+        [$branch, $session] = $this->learningData($tenant->id);
+
+        $user = User::factory()->create(['tenant_id' => $tenant->id]);
+        $user->assignRole('siswa');
+        $student = Student::query()->create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $user->id,
+            'code' => 'STD-NOT-ONGOING',
+            'name' => 'Siswa Belum Mulai',
+            'gender' => 'male',
+            'is_active' => true,
+        ]);
+        $session->studyClass->students()->syncWithoutDetaching([
+            $student->id => ['joined_at' => now()->toDateString()],
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('attendance.self.index'))
+            ->post(route('attendance.self.store', $session), [
+                'latitude' => $branch->latitude,
+                'longitude' => $branch->longitude,
+            ])
+            ->assertRedirect(route('attendance.self.index'))
+            ->assertSessionHas('error', 'Presensi hanya bisa dilakukan saat status sesi Berlangsung.');
+
+        $this->assertDatabaseMissing('attendance_records', [
+            'tenant_id' => $tenant->id,
+            'learning_session_id' => $session->id,
+            'student_id' => $student->id,
         ]);
     }
 
@@ -122,6 +162,7 @@ class AttendanceModuleTest extends TestCase
     {
         $branch = Branch::factory()->create([
             'tenant_id' => $tenantId,
+            'code' => 'CBG-'.$suffix,
             'latitude' => -6.2000000,
             'longitude' => 106.8166660,
             'attendance_radius_meters' => 150,

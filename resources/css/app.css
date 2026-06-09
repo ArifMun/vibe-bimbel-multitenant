@@ -376,6 +376,33 @@ h6,
     padding: 1rem;
 }
 
+.student-picker-list {
+    display: grid;
+    gap: .45rem;
+    max-height: 18rem;
+    overflow: auto;
+    padding-right: .25rem;
+}
+
+.student-picker-option {
+    align-items: center;
+    background: #fff;
+    border: 1px solid var(--app-border);
+    border-radius: .75rem;
+    cursor: pointer;
+    display: flex;
+    gap: .65rem;
+    padding: .65rem .75rem;
+}
+
+.student-picker-option:hover {
+    border-color: #c7d2fe;
+}
+
+.student-picker-selected {
+    min-height: 1.7rem;
+}
+
 .component-preview {
     background: linear-gradient(180deg, #fff, var(--app-surface-soft));
     border: 1px solid var(--app-border);
@@ -595,21 +622,36 @@ h6,
 }
 
 .btn {
-    border-radius: .75rem;
+    align-items: center;
+    border-radius: .65rem;
+    display: inline-flex;
     font-size: .875rem;
     font-weight: 600;
+    gap: .35rem;
+    justify-content: center;
+    line-height: 1.2;
     min-height: 2.35rem;
+    padding: .48rem .8rem;
+    vertical-align: middle;
+}
+
+.btn-sm {
+    border-radius: .55rem;
+    font-size: .8rem;
+    min-height: 2rem;
+    padding: .34rem .62rem;
 }
 
 .btn-icon {
     align-items: center;
+    border-radius: .6rem;
     display: inline-flex;
-    flex: 0 0 2.2rem;
-    height: 2.2rem;
+    flex: 0 0 2.15rem;
+    height: 2.15rem;
     justify-content: center;
-    min-height: 2.2rem;
+    min-height: 2.15rem;
     padding: 0;
-    width: 2.2rem;
+    width: 2.15rem;
 }
 
 .table-actions {
@@ -617,12 +659,24 @@ h6,
     display: inline-flex;
     gap: .45rem;
     justify-content: flex-end;
-    white-space: nowrap;
+    vertical-align: middle;
 }
 
 .table-actions form {
+    align-items: center;
     display: inline-flex;
     margin: 0;
+}
+
+.table-actions .form-select-sm {
+    border-radius: .55rem;
+    font-size: .8rem;
+    height: 2rem;
+    line-height: 1.2;
+    min-height: 2rem;
+    padding-bottom: .34rem;
+    padding-top: .34rem;
+    width: auto;
 }
 
 .btn-primary {
@@ -643,14 +697,15 @@ h6,
 
 .badge {
     align-items: center;
-    border-radius: 999px;
+    border-radius: .48rem;
     display: inline-flex;
-    font-size: .72rem;
+    font-size: .74rem;
     font-weight: 600;
+    gap: .3rem;
     justify-content: center;
-    line-height: 1;
-    min-height: 1.6rem;
-    padding: .38rem .65rem;
+    line-height: 1.2;
+    min-height: 1.5rem;
+    padding: .28rem .55rem;
     text-align: center;
     vertical-align: middle;
     white-space: nowrap;
@@ -658,8 +713,8 @@ h6,
 
 .table .badge,
 .mini-card .badge {
-    min-height: 1.45rem;
-    padding: .34rem .58rem;
+    min-height: 1.5rem;
+    padding: .28rem .52rem;
 }
 
 .text-bg-light {

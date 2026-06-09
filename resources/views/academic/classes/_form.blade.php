@@ -11,19 +11,7 @@
     <div class="col-12">
         <label class="form-label">Peserta Kelas</label>
         @php($selectedStudents = collect(old('student_ids', isset($class) ? $class->students->pluck('id')->all() : []))->map(fn ($id) => (string) $id)->all())
-        <div class="app-card-muted p-3 @error('student_ids') border border-danger @enderror">
-            @forelse ($students as $studentId => $studentName)
-                <div class="form-check">
-                    <input class="form-check-input" id="student_{{ $studentId }}" name="student_ids[]" type="checkbox" value="{{ $studentId }}" @checked(in_array((string) $studentId, $selectedStudents, true))>
-                    <label class="form-check-label" for="student_{{ $studentId }}">{{ $studentName }}</label>
-                </div>
-            @empty
-                <div class="text-secondary small">Belum ada data siswa. Tambahkan siswa terlebih dahulu sebelum mengisi peserta kelas.</div>
-            @endforelse
-        </div>
-        <small class="text-secondary">Opsional. Siswa yang dipilih akan melihat sesi kelas ini di Presensi Saya.</small>
-        @error('student_ids')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
-        @error('student_ids.*')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+        @include('academic.participants._student-picker', ['students' => $students, 'selectedStudents' => $selectedStudents, 'emptyText' => 'Belum ada data siswa. Tambahkan siswa terlebih dahulu sebelum mengisi peserta kelas.'])
     </div>
     <div class="col-12"><input type="hidden" name="is_active" value="0"><div class="form-check form-switch"><input class="form-check-input" id="is_active" name="is_active" type="checkbox" value="1" @checked(old('is_active', $class->is_active ?? true))><label class="form-check-label" for="is_active">Kelas aktif</label></div></div>
 </div>

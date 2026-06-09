@@ -35,6 +35,10 @@ class SelfAttendanceController extends Controller
         abort_if($session->tenant_id !== $request->user()?->tenant_id, 404);
         abort_if(! $session->studyClass()->whereHas('students', fn ($query) => $query->where('students.id', $student->id))->exists(), 403, 'Kamu bukan peserta kelas untuk sesi ini.');
 
+        if ($session->status !== 'ongoing') {
+            return back()->with('error', 'Presensi hanya bisa dilakukan saat status sesi Berlangsung.');
+        }
+
         $session->load('branch');
         $branch = $session->branch;
         abort_if(! $branch || ! $branch->latitude || ! $branch->longitude, 422, 'Lokasi cabang pada sesi ini belum lengkap.');

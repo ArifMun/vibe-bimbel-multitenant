@@ -53,6 +53,11 @@ class User extends Authenticatable
         return $this->hasOne(Tutor::class);
     }
 
+    public function parentProfile(): HasOne
+    {
+        return $this->hasOne(ParentProfile::class);
+    }
+
     /**
      * @return BelongsToMany<Role, $this>
      */

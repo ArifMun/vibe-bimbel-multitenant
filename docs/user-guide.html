@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Panduan Penggunaan - Bimbel Multitenant</title>
+    <style>
+        @page { margin: 18mm 14mm; }
+        body {
+            color: #182033;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        h1, h2, h3 { color: #12376f; line-height: 1.2; margin: 0 0 8px; }
+        h1 { font-size: 28px; }
+        h2 { border-bottom: 2px solid #d7e3f8; font-size: 20px; margin-top: 24px; padding-bottom: 6px; page-break-after: avoid; }
+        h3 { color: #1f5aa6; font-size: 15px; margin-top: 16px; page-break-after: avoid; }
+        p { margin: 0 0 8px; }
+        ul, ol { margin: 6px 0 10px 20px; padding: 0; }
+        li { margin: 3px 0; }
+        table { border-collapse: collapse; margin: 8px 0 14px; width: 100%; }
+        th, td { border: 1px solid #c9d5e8; padding: 6px 7px; text-align: left; vertical-align: top; }
+        th { background: #eaf1fb; color: #12376f; font-weight: 700; }
+        code { background: #eef3fa; border-radius: 4px; color: #0f315f; padding: 1px 4px; }
+        .cover {
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 86vh;
+            text-align: center;
+        }
+        .cover small { color: #667085; font-size: 12px; }
+        .badge {
+            background: #e8f1ff;
+            border: 1px solid #b9d2fb;
+            border-radius: 999px;
+            color: #1f5aa6;
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .02em;
+            margin-bottom: 12px;
+            padding: 5px 10px;
+            text-transform: uppercase;
+        }
+        .note {
+            background: #fff8e5;
+            border: 1px solid #f2d47b;
+            border-radius: 6px;
+            margin: 10px 0;
+            padding: 10px;
+        }
+        .success {
+            background: #eefaf2;
+            border: 1px solid #9ed8ae;
+            border-radius: 6px;
+            margin: 10px 0;
+            padding: 10px;
+        }
+        .page-break { page-break-before: always; }
+        .muted { color: #667085; }
+        .steps td:first-child { width: 26%; }
+    </style>
+</head>
+<body>
+    <section class="cover">
+        <span class="badge">Panduan Pengguna</span>
+        <h1>Cara Menggunakan Aplikasi Bimbel Multitenant</h1>
+        <p>Panduan sederhana untuk admin bimbel, tutor, siswa, dan orang tua.</p>
+        <small>Dokumen ini dibuat untuk pengguna non-teknis. Tanggal dokumen: 9 Juni 2026.</small>
+    </section>
+
+    <section class="page-break">
+        <h2>1. Gambaran Singkat</h2>
+        <p>Aplikasi ini digunakan untuk membantu operasional bimbel: mengelola data siswa, orang tua, tutor, kelas, jadwal belajar, presensi, tagihan, pembayaran, materi, tugas, ujian, dashboard, dan laporan.</p>
+        <p>Setiap pengguna akan melihat menu yang berbeda sesuai perannya. Jadi jika menu tertentu tidak muncul, kemungkinan akun Anda memang belum diberi akses ke menu tersebut.</p>
+
+        <h3>Istilah yang Sering Muncul</h3>
+        <table>
+            <thead><tr><th>Istilah</th><th>Arti Sederhana</th></tr></thead>
+            <tbody>
+                <tr><td>Tenant</td><td>Nama lembaga/bimbel yang memakai aplikasi. Contoh: Bimbel Cerdas Nusantara.</td></tr>
+                <tr><td>Cabang</td><td>Lokasi fisik bimbel. Cabang memiliki alamat, titik map, dan radius presensi.</td></tr>
+                <tr><td>User</td><td>Akun login ke aplikasi.</td></tr>
+                <tr><td>Siswa</td><td>Peserta belajar. Jika siswa perlu login, data siswa ditautkan ke user.</td></tr>
+                <tr><td>Orang Tua</td><td>Wali/orang tua siswa. Dapat melihat tagihan dan perkembangan anak.</td></tr>
+                <tr><td>Tutor</td><td>Pengajar yang mengelola kelas, presensi, materi, tugas, dan ujian sesuai akses.</td></tr>
+                <tr><td>Kelas</td><td>Rombongan belajar. Satu siswa bisa masuk ke beberapa kelas.</td></tr>
+                <tr><td>Sesi</td><td>Pertemuan belajar pada tanggal tertentu. Presensi siswa dilakukan pada sesi.</td></tr>
+                <tr><td>Invoice/Tagihan</td><td>Tagihan pembayaran untuk siswa.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="page-break">
+        <h2>2. Login dan Keluar Aplikasi</h2>
+        <h3>Login</h3>
+        <ol>
+            <li>Buka halaman login aplikasi.</li>
+            <li>Masukkan email dan password.</li>
+            <li>Klik tombol login.</li>
+            <li>Jika berhasil, Anda akan masuk ke dashboard.</li>
+        </ol>
+
+        <h3>Logout</h3>
+        <ol>
+            <li>Klik tombol atau menu logout di bagian atas/sidebar aplikasi.</li>
+            <li>Setelah logout, akun keluar dari sesi aplikasi.</li>
+        </ol>
+
+        <div class="note">
+            Jika gagal login, periksa kembali email dan password. Jika tetap tidak bisa, hubungi admin bimbel untuk reset atau membuatkan akun baru.
+        </div>
+    </section>
+
+    <section class="page-break">
+        <h2>3. Panduan untuk Admin Bimbel</h2>
+        <p>Admin bimbel adalah pengguna yang mengatur data utama dan operasional harian bimbel.</p>
+
+        <h3>Urutan Penggunaan yang Disarankan</h3>
+        <table class="steps">
+            <thead><tr><th>Langkah</th><th>Yang Dilakukan</th></tr></thead>
+            <tbody>
+                <tr><td>1. Lengkapi Tenant</td><td>Buka menu Tenant, isi nama bimbel, alamat, kontak, logo, dan lokasi jika diperlukan.</td></tr>
+                <tr><td>2. Buat Cabang</td><td>Buka menu Cabang, tambah cabang, pilih lokasi di map, lalu isi radius presensi.</td></tr>
+                <tr><td>3. Buat User/Profil</td><td>Tambahkan siswa, orang tua, dan tutor. Jika mereka perlu login, isi bagian akun login saat membuat data.</td></tr>
+                <tr><td>4. Buat Program dan Mapel</td><td>Tambahkan program belajar dan mata pelajaran.</td></tr>
+                <tr><td>5. Buat Ruangan dan Kelas</td><td>Tambahkan ruangan, lalu buat kelas yang terhubung dengan program, cabang, dan ruangan.</td></tr>
+                <tr><td>6. Masukkan Peserta Kelas</td><td>Buka Peserta Kelas, pilih kelas, lalu pilih siswa yang mengikuti kelas tersebut.</td></tr>
+                <tr><td>7. Buat Jadwal dan Sesi</td><td>Buat jadwal mingguan, lalu buat sesi aktual untuk pertemuan belajar.</td></tr>
+                <tr><td>8. Kelola Presensi</td><td>Ubah status sesi menjadi Berlangsung saat kelas dimulai agar siswa bisa presensi mandiri.</td></tr>
+                <tr><td>9. Buat Tagihan</td><td>Buat tagihan siswa, lalu catat pembayaran atau validasi bukti pembayaran dari orang tua/siswa.</td></tr>
+                <tr><td>10. Kelola Pembelajaran</td><td>Buat materi, tugas, dan ujian untuk kelas.</td></tr>
+                <tr><td>11. Pantau Laporan</td><td>Buka Dashboard atau Laporan untuk melihat ringkasan operasional.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Mengelola Cabang dan Lokasi</h3>
+        <ol>
+            <li>Buka menu Cabang.</li>
+            <li>Klik Tambah Cabang.</li>
+            <li>Isi kode, nama, alamat, kontak, dan status aktif.</li>
+            <li>Pilih titik lokasi pada map.</li>
+            <li>Isi radius presensi, misalnya 150 meter.</li>
+            <li>Simpan.</li>
+        </ol>
+        <p>Radius ini dipakai untuk memeriksa apakah siswa berada cukup dekat dengan cabang saat presensi.</p>
+
+        <h3>Membuat Siswa, Orang Tua, dan Tutor</h3>
+        <ol>
+            <li>Buka menu Siswa, Orang Tua, atau Tutor.</li>
+            <li>Klik Tambah.</li>
+            <li>Isi data yang wajib diisi.</li>
+            <li>Jika orang tersebut perlu login, isi bagian akun login.</li>
+            <li>Simpan.</li>
+        </ol>
+        <div class="note">
+            Bagian akun login tidak wajib diisi. Namun jika siswa/orang tua/tutor harus masuk aplikasi, akun login perlu dibuat.
+        </div>
+
+        <h3>Mengatur Peserta Kelas</h3>
+        <ol>
+            <li>Buka menu Peserta Kelas.</li>
+            <li>Pilih kelas yang ingin diatur.</li>
+            <li>Cari nama siswa menggunakan kolom pencarian.</li>
+            <li>Pilih siswa yang mengikuti kelas.</li>
+            <li>Simpan perubahan.</li>
+        </ol>
+        <p>Satu siswa bisa dimasukkan ke beberapa kelas.</p>
+
+        <h3>Mengatur Jadwal dan Sesi</h3>
+        <ol>
+            <li>Buka menu Jadwal untuk membuat pola jadwal mingguan.</li>
+            <li>Buka menu Sesi untuk membuat pertemuan aktual.</li>
+            <li>Saat kelas akan dimulai, ubah status sesi menjadi Berlangsung.</li>
+            <li>Setelah selesai, ubah status sesi menjadi Selesai.</li>
+            <li>Jika kelas batal, ubah status menjadi Dibatalkan.</li>
+        </ol>
+        <div class="note">
+            Presensi siswa hanya bisa dilakukan jika sesi berstatus Berlangsung.
+        </div>
+    </section>
+
+    <section class="page-break">
+        <h2>4. Presensi</h2>
+        <h3>Presensi Mandiri oleh Siswa</h3>
+        <ol>
+            <li>Siswa login ke aplikasi.</li>
+            <li>Buka menu Presensi Saya.</li>
+            <li>Pilih sesi hari ini yang berstatus Berlangsung.</li>
+            <li>Klik Presensi dengan Lokasi.</li>
+            <li>Izinkan browser mengambil lokasi.</li>
+            <li>Jika lokasi berada dalam radius cabang, presensi berhasil tersimpan.</li>
+        </ol>
+
+        <h3>Jika Presensi Gagal</h3>
+        <table>
+            <thead><tr><th>Kondisi</th><th>Solusi</th></tr></thead>
+            <tbody>
+                <tr><td>Menu presensi tidak menampilkan tombol.</td><td>Pastikan sesi sudah diubah menjadi Berlangsung oleh admin/tutor.</td></tr>
+                <tr><td>Lokasi tidak terbaca.</td><td>Aktifkan GPS/lokasi pada perangkat dan izinkan browser mengakses lokasi.</td></tr>
+                <tr><td>Di luar radius.</td><td>Pastikan siswa berada di area cabang sesuai radius yang ditentukan.</td></tr>
+                <tr><td>Sesi tidak muncul.</td><td>Pastikan siswa sudah dimasukkan sebagai peserta kelas tersebut.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Presensi Manual oleh Admin/Tutor</h3>
+        <ol>
+            <li>Buka menu Presensi.</li>
+            <li>Klik Tambah Presensi.</li>
+            <li>Pilih sesi dan siswa.</li>
+            <li>Pilih status kehadiran: hadir, terlambat, izin, sakit, atau alpa.</li>
+            <li>Simpan.</li>
+        </ol>
+    </section>
+
+    <section class="page-break">
+        <h2>5. Tagihan dan Pembayaran</h2>
+        <h3>Membuat Tagihan</h3>
+        <ol>
+            <li>Admin membuka menu Tagihan.</li>
+            <li>Klik Tambah Tagihan.</li>
+            <li>Pilih siswa dan program jika diperlukan.</li>
+            <li>Isi nomor tagihan, judul, nominal, tanggal terbit, dan tanggal jatuh tempo.</li>
+            <li>Simpan.</li>
+        </ol>
+
+        <h3>Mencatat Pembayaran Manual</h3>
+        <ol>
+            <li>Buka menu Tagihan.</li>
+            <li>Pilih tagihan yang akan dibayar.</li>
+            <li>Klik Catat Pembayaran.</li>
+            <li>Isi tanggal, nominal, metode, dan referensi.</li>
+            <li>Simpan.</li>
+        </ol>
+
+        <h3>Upload Bukti Bayar oleh Orang Tua/Siswa</h3>
+        <ol>
+            <li>Orang tua/siswa login.</li>
+            <li>Buka menu Tagihan Saya.</li>
+            <li>Pilih tagihan yang belum lunas.</li>
+            <li>Klik Upload Bukti atau Upload Ulang Bukti.</li>
+            <li>Isi tanggal pembayaran, nominal, metode, referensi, dan unggah file bukti.</li>
+            <li>Kirim.</li>
+        </ol>
+
+        <h3>Validasi Bukti oleh Admin</h3>
+        <ol>
+            <li>Admin membuka menu Validasi Bayar.</li>
+            <li>Lihat data bukti pembayaran.</li>
+            <li>Jika valid, klik Setujui. Sistem akan membuat pembayaran dan menghitung status tagihan.</li>
+            <li>Jika tidak valid, klik Tolak dan isi alasan penolakan.</li>
+        </ol>
+        <div class="success">
+            Bukti pembayaran yang ditolak tetap tersimpan sebagai riwayat. Orang tua/siswa tetap bisa upload ulang bukti pada invoice yang sama.
+        </div>
+    </section>
+
+    <section class="page-break">
+        <h2>6. Materi, Tugas, dan Ujian</h2>
+        <h3>Membuat Materi</h3>
+        <ol>
+            <li>Admin/tutor membuka menu Materi.</li>
+            <li>Klik Tambah Materi.</li>
+            <li>Pilih kelas, mapel, dan tutor jika diperlukan.</li>
+            <li>Isi judul dan deskripsi.</li>
+            <li>Tambahkan file atau link materi.</li>
+            <li>Pastikan status publish aktif agar siswa bisa melihat.</li>
+            <li>Simpan.</li>
+        </ol>
+
+        <h3>Membuat dan Menilai Tugas</h3>
+        <ol>
+            <li>Buka menu Tugas.</li>
+            <li>Klik Tambah Tugas.</li>
+            <li>Pilih kelas, isi judul, instruksi, deadline, dan nilai maksimal.</li>
+            <li>Simpan.</li>
+            <li>Setelah siswa mengumpulkan, buka daftar pengumpulan tugas.</li>
+            <li>Isi nilai dan feedback.</li>
+            <li>Simpan nilai.</li>
+        </ol>
+
+        <h3>Membuat dan Menilai Ujian</h3>
+        <ol>
+            <li>Buka menu Ujian.</li>
+            <li>Klik Tambah Ujian.</li>
+            <li>Pilih kelas, isi judul, tanggal ujian, durasi, dan nilai maksimal.</li>
+            <li>Simpan.</li>
+            <li>Buka input nilai ujian.</li>
+            <li>Isi nilai dan feedback per siswa.</li>
+            <li>Simpan.</li>
+        </ol>
+
+        <h3>Yang Dilihat Siswa dan Orang Tua</h3>
+        <ul>
+            <li>Siswa membuka Pembelajaran Saya untuk melihat materi, tugas, ujian, nilai, dan feedback.</li>
+            <li>Orang tua membuka Pembelajaran Saya untuk memantau pembelajaran anak.</li>
+            <li>Data yang tampil mengikuti kelas yang diikuti siswa.</li>
+        </ul>
+    </section>
+
+    <section class="page-break">
+        <h2>7. Dashboard dan Laporan</h2>
+        <h3>Dashboard</h3>
+        <p>Dashboard menampilkan ringkasan cepat seperti jumlah siswa aktif, tutor aktif, kelas aktif, tagihan lunas, status presensi, ringkasan keuangan, dan jadwal terdekat.</p>
+
+        <h3>Laporan</h3>
+        <ol>
+            <li>Buka menu Laporan.</li>
+            <li>Pilih tanggal awal dan tanggal akhir.</li>
+            <li>Pilih kelas jika ingin melihat laporan kelas tertentu.</li>
+            <li>Klik Terapkan.</li>
+            <li>Lihat rekap akademik, presensi, keuangan, pembayaran terbaru, dan nilai ujian terbaru.</li>
+        </ol>
+    </section>
+
+    <section class="page-break">
+        <h2>8. Panduan untuk Tutor</h2>
+        <ol>
+            <li>Login menggunakan akun tutor.</li>
+            <li>Buka menu Sesi untuk melihat jadwal pertemuan.</li>
+            <li>Saat kelas mulai, pastikan status sesi Berlangsung agar siswa dapat presensi.</li>
+            <li>Gunakan menu Presensi untuk mencatat atau mengoreksi kehadiran.</li>
+            <li>Gunakan menu Materi untuk membagikan bahan ajar.</li>
+            <li>Gunakan menu Tugas untuk memberi tugas dan menilai pengumpulan siswa.</li>
+            <li>Gunakan menu Ujian untuk membuat ujian dan mengisi nilai.</li>
+            <li>Buka menu Laporan untuk memantau rekap pembelajaran.</li>
+        </ol>
+    </section>
+
+    <section class="page-break">
+        <h2>9. Panduan untuk Siswa</h2>
+        <ol>
+            <li>Login menggunakan akun siswa.</li>
+            <li>Buka Presensi Saya saat kelas berlangsung.</li>
+            <li>Klik Presensi dengan Lokasi dan izinkan akses lokasi.</li>
+            <li>Buka Tagihan Saya untuk melihat tagihan.</li>
+            <li>Jika diminta membayar sendiri, upload bukti pembayaran dari menu Tagihan Saya.</li>
+            <li>Buka Pembelajaran Saya untuk melihat materi, mengumpulkan tugas, dan melihat nilai ujian.</li>
+        </ol>
+    </section>
+
+    <section class="page-break">
+        <h2>10. Panduan untuk Orang Tua</h2>
+        <ol>
+            <li>Login menggunakan akun orang tua.</li>
+            <li>Buka Tagihan Saya untuk melihat tagihan anak.</li>
+            <li>Upload bukti pembayaran jika sudah membayar.</li>
+            <li>Jika bukti ditolak, baca alasan penolakan lalu upload ulang bukti yang benar.</li>
+            <li>Buka Pembelajaran Saya untuk melihat materi, tugas, dan nilai anak.</li>
+        </ol>
+    </section>
+
+    <section class="page-break">
+        <h2>11. Checklist Penggunaan Awal</h2>
+        <table>
+            <thead><tr><th>No</th><th>Checklist</th><th>Selesai</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td>Tenant/profil bimbel sudah lengkap.</td><td>□</td></tr>
+                <tr><td>2</td><td>Cabang sudah punya lokasi map dan radius presensi.</td><td>□</td></tr>
+                <tr><td>3</td><td>Admin, tutor, siswa, dan orang tua sudah dibuat.</td><td>□</td></tr>
+                <tr><td>4</td><td>Siswa/orang tua/tutor yang perlu login sudah punya akun.</td><td>□</td></tr>
+                <tr><td>5</td><td>Program, mapel, ruangan, dan kelas sudah dibuat.</td><td>□</td></tr>
+                <tr><td>6</td><td>Siswa sudah dimasukkan ke kelas.</td><td>□</td></tr>
+                <tr><td>7</td><td>Jadwal dan sesi sudah dibuat.</td><td>□</td></tr>
+                <tr><td>8</td><td>Tagihan awal sudah dibuat.</td><td>□</td></tr>
+                <tr><td>9</td><td>Materi, tugas, dan ujian sudah disiapkan.</td><td>□</td></tr>
+                <tr><td>10</td><td>Admin/tutor memahami cara mengubah status sesi menjadi Berlangsung.</td><td>□</td></tr>
+            </tbody>
+        </table>
+    </section>
+</body>
+</html>

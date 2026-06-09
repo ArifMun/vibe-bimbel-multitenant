@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Branch;
 use App\Models\Program;
 use App\Models\Room;
+use App\Models\Student;
+use App\Models\StudyClass;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
@@ -90,6 +92,61 @@ class AcademicMasterTest extends TestCase
         $this->actingAs($user)
             ->get('/academic/programs')
             ->assertForbidden();
+    }
+
+    public function test_admin_can_manage_class_participants_from_dedicated_menu(): void
+    {
+        $admin = $this->adminUser();
+        $branch = Branch::factory()->create(['tenant_id' => $admin->tenant_id]);
+        $program = Program::query()->create([
+            'tenant_id' => $admin->tenant_id,
+            'code' => 'PRG-PESERTA',
+            'name' => 'Program Peserta',
+            'duration_months' => 3,
+            'fee' => 1000000,
+            'is_active' => true,
+        ]);
+        $room = Room::query()->create([
+            'tenant_id' => $admin->tenant_id,
+            'branch_id' => $branch->id,
+            'code' => 'R-PESERTA',
+            'name' => 'Ruang Peserta',
+            'capacity' => 20,
+            'is_active' => true,
+        ]);
+        $class = StudyClass::query()->create([
+            'tenant_id' => $admin->tenant_id,
+            'branch_id' => $branch->id,
+            'program_id' => $program->id,
+            'room_id' => $room->id,
+            'code' => 'CLS-PESERTA',
+            'name' => 'Kelas Peserta',
+            'capacity' => 20,
+            'is_active' => true,
+        ]);
+        $student = Student::query()->create([
+            'tenant_id' => $admin->tenant_id,
+            'code' => 'STD-PESERTA',
+            'name' => 'Siswa Peserta',
+            'gender' => 'male',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/academic/participants')
+            ->assertOk()
+            ->assertSee('Kelas Peserta');
+
+        $this->actingAs($admin)
+            ->put(route('academic.participants.update', $class), [
+                'student_ids' => [$student->id],
+            ])
+            ->assertRedirect('/academic/participants');
+
+        $this->assertDatabaseHas('study_class_student', [
+            'study_class_id' => $class->id,
+            'student_id' => $student->id,
+        ]);
     }
 
     private function adminUser(): User
